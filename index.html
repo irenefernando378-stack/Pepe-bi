@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BINGO - PEPE</title>
+
 <style>
 :root {
   --bg: #f5f0e8;
@@ -12,13 +13,16 @@
   --border: #d9cbbd;
   --white: #fdfbf7;
 }
+
 * { box-sizing: border-box; }
+
 body {
   margin: 0;
   background: var(--bg);
   color: var(--wine);
   font-family: Georgia, serif;
 }
+
 header {
   display: flex;
   align-items: center;
@@ -27,12 +31,14 @@ header {
   margin: 0 16px;
   border-bottom: 2px solid var(--border);
 }
+
 .logo {
   font-size: clamp(38px, 9vw, 58px);
   font-weight: bold;
   letter-spacing: 3px;
   line-height: 1;
 }
+
 .subtitle {
   font-family: Arial, sans-serif;
   font-size: 10px;
@@ -40,6 +46,7 @@ header {
   letter-spacing: 1px;
   margin-top: 12px;
 }
+
 .languages {
   display: flex;
   background: #e8d9c9;
@@ -47,6 +54,7 @@ header {
   border-radius: 50px;
   padding: 5px;
 }
+
 .languages button {
   background: transparent;
   color: #927775;
@@ -57,28 +65,34 @@ header {
   margin: 0;
   font-size: 14px;
 }
+
 .languages button.active {
   background: var(--wine);
   color: white;
 }
+
 main {
   max-width: 1200px;
   margin: auto;
   padding: 16px;
   text-align: center;
 }
+
 h1 {
   font-size: clamp(38px, 9vw, 80px);
   font-weight: bold;
   letter-spacing: -1px;
   margin: 65px 0 45px;
 }
+
 h2 { font-size: 28px; }
+
 .newyear {
   font-size: clamp(35px, 8vw, 65px);
   font-weight: bold;
   margin: 35px 0 15px;
 }
+
 .festive {
   width: 100%;
   max-width: 520px;
@@ -86,20 +100,24 @@ h2 { font-size: 28px; }
   display: block;
   overflow: visible;
 }
+
 .firework {
   fill: none;
   stroke: var(--wine);
   stroke-width: 1.8;
   stroke-linecap: round;
 }
+
 .firework-soft {
   fill: none;
   stroke: #b7a491;
   stroke-width: 1.8;
   stroke-linecap: round;
 }
+
 .sparkle { fill: var(--wine); }
 .sparkle-soft { fill: #b7a491; }
+
 .panel {
   background: var(--white);
   border: 1px solid var(--border);
@@ -108,16 +126,19 @@ h2 { font-size: 28px; }
   margin: 20px auto;
   box-shadow: 0 10px 35px #72263e08;
 }
+
 .menu {
   padding: 40px 15px 25px;
   max-width: 650px;
 }
+
 button, input {
   font-family: Arial, sans-serif;
   font-size: 17px;
   border-radius: 8px;
   padding: 16px 20px;
 }
+
 button {
   background: var(--wine);
   color: white;
@@ -126,20 +147,24 @@ button {
   cursor: pointer;
   margin: 5px;
 }
+
 button.secondary {
   background: var(--beige);
   color: var(--wine);
 }
+
 button:disabled {
   opacity: .4;
   cursor: default;
 }
+
 #drawButton {
   touch-action: manipulation;
   pointer-events: auto;
   position: relative;
   z-index: 2;
 }
+
 .menu button {
   display: block;
   width: 100%;
@@ -148,6 +173,7 @@ button:disabled {
   min-height: 57px;
   font-size: 19px;
 }
+
 input {
   border: 1px solid var(--border);
   background: white;
@@ -155,18 +181,22 @@ input {
   max-width: 100%;
   margin: 8px 0;
 }
+
 .hidden { display: none !important; }
+
 .host-layout {
   display: grid;
   grid-template-columns: 1.2fr 1fr;
   gap: 30px;
   align-items: center;
 }
+
 .board {
   display: grid;
   grid-template-columns: repeat(10, 1fr);
   gap: 5px;
 }
+
 .number {
   background: var(--beige);
   border-radius: 5px;
@@ -174,10 +204,12 @@ input {
   font-size: 19px;
   font-weight: bold;
 }
+
 .hit {
   background: var(--wine) !important;
   color: white !important;
 }
+
 .ticket {
   display: grid;
   grid-template-columns: repeat(9, 1fr);
@@ -185,6 +217,7 @@ input {
   max-width: 700px;
   margin: 25px auto;
 }
+
 .cell {
   background: var(--beige);
   border: 1px solid var(--border);
@@ -193,16 +226,19 @@ input {
   font-size: clamp(15px, 4vw, 28px);
   font-weight: bold;
 }
+
 .empty {
   background: #eee8df;
   border-color: transparent;
 }
+
 .wheel {
   position: relative;
   width: min(320px, 75vw);
   aspect-ratio: 1;
   margin: 25px auto;
 }
+
 .disc {
   position: absolute;
   inset: 0;
@@ -213,12 +249,15 @@ input {
     var(--beige) 15deg 30deg
   );
 }
+
 .disc.spinning {
   animation: spin .45s linear infinite;
 }
+
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
+
 .pointer {
   position: absolute;
   top: -8px;
@@ -230,6 +269,7 @@ input {
   border-right: 15px solid transparent;
   border-top: 30px solid var(--wine);
 }
+
 .ball {
   background: var(--wine);
   color: white;
@@ -242,18 +282,21 @@ input {
   font-size: 55px;
   font-weight: bold;
 }
+
 .wheel .ball {
   position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
 }
+
 .prizes {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   margin: 25px 0;
 }
+
 .prize {
   background: var(--beige);
   border-radius: 8px;
@@ -261,15 +304,18 @@ input {
   flex: 1 1 110px;
   overflow-wrap: anywhere;
 }
+
 .prize strong {
   display: block;
   margin-bottom: 7px;
 }
+
 .prize.won {
   background: var(--wine);
   color: white;
 }
-#announcement {
+
+#announcement, #finalScreen {
   position: fixed;
   inset: 0;
   z-index: 100;
@@ -280,42 +326,179 @@ input {
   padding: 25px;
   overflow: auto;
 }
+
 #awardTitle {
   font-size: clamp(40px, 9vw, 100px);
   font-weight: bold;
 }
+
 #awardName {
   font-size: clamp(30px, 7vw, 70px);
   font-weight: bold;
   overflow-wrap: anywhere;
 }
+
 #status, #audioStatus, #awardAudioStatus {
   font-family: Arial, sans-serif;
   font-size: 14px;
   padding: 15px;
 }
+
 #history {
   line-height: 1.8;
   margin: 20px 0;
 }
+
 .controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
 }
+
+/* FINALE SPECIALE TOMBOLA */
+
+#confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 101;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confetti-piece {
+  position: absolute;
+  top: -30px;
+  border-radius: 2px;
+  animation-name: confettiFall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes confettiFall {
+  0% {
+    transform: translate3d(0, -30px, 0)
+      rotate(0deg);
+    opacity: 1;
+  }
+
+  85% {
+    opacity: 1;
+  }
+
+  100% {
+    transform: translate3d(var(--drift), 110vh, 0)
+      rotate(900deg);
+    opacity: 0;
+  }
+}
+
+#announcement.grand-finale {
+  background: radial-gradient(
+    ellipse at center,
+    #fffdf8 0%,
+    #f5f0e8 60%,
+    #e7ddd0 100%
+  );
+}
+
+.grand-finale #awardTitle {
+  font-size: clamp(48px, 12vw, 150px);
+  animation: tombolaPulse 1.8s ease-in-out infinite;
+  text-shadow: 0 5px 25px #72263e30;
+}
+
+.grand-finale #awardName {
+  margin-top: 20px;
+}
+
+@keyframes tombolaPulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.07);
+  }
+}
+
+#finalScreen {
+  z-index: 102;
+}
+
+.final-logo {
+  font-size: clamp(55px, 13vw, 120px);
+  font-weight: bold;
+  letter-spacing: 5px;
+}
+
+.final-subtitle {
+  font-family: Arial, sans-serif;
+  font-size: clamp(10px, 2vw, 18px);
+  font-weight: 900;
+  letter-spacing: 2px;
+  margin: 10px 0 50px;
+}
+
+.final-thanks {
+  font-size: clamp(32px, 7vw, 75px);
+  font-weight: bold;
+  margin: 15px 0;
+}
+
+.final-newyear {
+  font-size: clamp(38px, 9vw, 100px);
+  font-weight: bold;
+  margin: 20px 0;
+}
+
+.final-decoration {
+  font-size: clamp(30px, 6vw, 65px);
+  margin: 25px 0;
+  letter-spacing: 15px;
+}
+
+.final-actions {
+  margin-top: 35px;
+}
+
+.overlay-languages {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 25px;
+}
+
+.overlay-languages button {
+  font-size: 12px;
+  padding: 9px 14px;
+}
+
+@media(prefers-reduced-motion: reduce) {
+  .grand-finale #awardTitle {
+    animation: none;
+  }
+
+  .confetti-piece {
+    animation: none;
+    display: none;
+  }
+}
+
 @media(max-width: 700px) {
   .host-layout { grid-template-columns: 1fr; }
+
   .number {
     font-size: 13px;
     padding: 9px 0;
   }
+
   .panel { padding: 15px; }
   .menu { padding: 35px 20px 20px; }
   .cell { padding: 12px 0; }
 }
 </style>
 </head>
+
 <body>
 
 <header>
@@ -323,6 +506,7 @@ input {
     <div class="logo">PEPE</div>
     <div class="subtitle">ITALIENSK RESTAURANG</div>
   </div>
+
   <div class="languages">
     <button id="sv" onclick="setLang('sv')">SV</button>
     <button id="it" onclick="setLang('it')">IT</button>
@@ -380,6 +564,7 @@ input {
   <div class="panel menu">
     <button data-t="host"
       onclick="show('loginHost')"></button>
+
     <button class="secondary" data-t="player"
       onclick="show('loginPlayer')"></button>
   </div>
@@ -458,42 +643,57 @@ input {
 </section>
 
 <section id="loginHost" class="panel hidden">
+
   <h2 data-t="host"></h2>
+
   <input id="password" type="password"
     autocomplete="current-password">
+
   <div>
     <button data-t="enter" onclick="joinHost()"></button>
+
     <button class="secondary" data-t="back"
       onclick="show('menu')"></button>
   </div>
+
 </section>
 
 <section id="loginPlayer" class="panel hidden">
+
   <h2 data-t="player"></h2>
+
   <input id="nickname" maxlength="24"
     autocomplete="nickname">
+
   <div>
     <button data-t="enter" onclick="joinPlayer()"></button>
+
     <button class="secondary" data-t="back"
       onclick="show('menu')"></button>
   </div>
+
 </section>
 
 <section id="hostScreen" class="panel hidden">
+
   <h2 data-t="control"></h2>
+
   <p id="playerCount"></p>
 
   <button id="audioButton"
     onclick="activateAudio()"></button>
+
   <div id="audioStatus"></div>
 
   <div class="host-layout">
+
     <div>
       <h2 data-t="board"></h2>
       <div id="board" class="board"></div>
     </div>
 
     <div>
+
       <h2 data-t="last"></h2>
 
       <div class="wheel">
@@ -508,37 +708,54 @@ input {
 
       <button id="resume" class="secondary"
         data-t="resume"
-        onclick="command('resume')"></button>
+        type="button"></button>
 
     </div>
+
   </div>
 
   <div id="history"></div>
+
   <div id="hostPrizes" class="prizes"></div>
 
   <div class="controls">
+
     <button id="effectsButton"
       onclick="toggleEffects()"></button>
+
     <label data-t="volume" for="volume"></label>
+
     <input id="volume" type="range"
       min="0" max="1" step=".05" value=".8"
       oninput="setVolume(this.value)">
+
     <button class="secondary" data-t="reset"
       onclick="resetGame()"></button>
+
   </div>
+
 </section>
 
 <section id="playerScreen" class="panel hidden">
+
   <h2 id="playerName"></h2>
+
   <div data-t="last"></div>
+
   <div id="playerBall" class="ball"
     style="margin:15px auto">—</div>
+
   <h2 data-t="ticket"></h2>
+
   <div id="ticket" class="ticket"></div>
+
   <p id="progress"></p>
+
   <div id="playerPrizes" class="prizes"></div>
+
   <button class="secondary" data-t="leave"
     onclick="leaveGame()"></button>
+
 </section>
 
 <div id="status" role="status"></div>
@@ -546,16 +763,77 @@ input {
 </main>
 
 <div id="announcement" class="hidden">
+
+  <div class="overlay-languages">
+    <button onclick="setLang('sv')">SV</button>
+    <button onclick="setLang('it')">IT</button>
+    <button onclick="setLang('en')">EN</button>
+  </div>
+
   <div id="awardTitle"></div>
+
   <div id="awardName"></div>
+
   <p id="awardSong"></p>
+
   <h2 id="awardCountdown"></h2>
 
   <div id="awardAudioControls" class="hidden">
+
     <button data-t="playMusic"
       onclick="manualAwardAudio()"></button>
+
     <div id="awardAudioStatus"></div>
+
   </div>
+
+</div>
+
+<div id="confetti" class="hidden"
+  aria-hidden="true"></div>
+
+<div id="finalScreen" class="hidden">
+
+  <div class="overlay-languages">
+    <button onclick="setLang('sv')">SV</button>
+    <button onclick="setLang('it')">IT</button>
+    <button onclick="setLang('en')">EN</button>
+  </div>
+
+  <div class="final-logo">PEPE</div>
+
+  <div class="final-subtitle">
+    ITALIENSK RESTAURANG
+  </div>
+
+  <div class="final-decoration">
+    ✦ ✧ ✦
+  </div>
+
+  <div class="final-thanks"
+    data-t="thanks"></div>
+
+  <div class="final-newyear"
+    data-t="finalNewyear"></div>
+
+  <div class="final-decoration">
+    ✧ ✦ ✧
+  </div>
+
+  <div class="final-actions">
+
+    <button id="finalReset"
+      class="secondary hidden"
+      data-t="reset"
+      onclick="resetGame()"></button>
+
+    <button id="finalLeave"
+      class="secondary hidden"
+      data-t="leave"
+      onclick="leaveGame()"></button>
+
+  </div>
+
 </div>
 
 <audio id="celebration" preload="auto"></audio>
@@ -563,8 +841,11 @@ input {
 <script>
 
 const translations = {
+
   it: {
     newyear: "BUON ANNO!",
+    thanks: "GRAZIE A TUTTI!",
+    finalNewyear: "BUON ANNO 2027!",
     host: "Sono il presentatore",
     player: "Entra come giocatore",
     control: "Regia del Bingo",
@@ -608,8 +889,11 @@ const translations = {
       "CINQUINA","TOMBOLA"
     ]
   },
+
   sv: {
     newyear: "GOTT NYTT ÅR!",
+    thanks: "TACK ALLA!",
+    finalNewyear: "GOTT NYTT ÅR 2027!",
     host: "Jag är spelledare",
     player: "Gå med som spelare",
     control: "Bingokontroll",
@@ -653,8 +937,11 @@ const translations = {
       "4 PÅ EN RAD","5 PÅ EN RAD","BINGO"
     ]
   },
+
   en: {
     newyear: "HAPPY NEW YEAR!",
+    thanks: "THANK YOU ALL!",
+    finalNewyear: "HAPPY NEW YEAR 2027!",
     host: "I am the host",
     player: "Join as a player",
     control: "Bingo control",
@@ -698,6 +985,7 @@ const translations = {
       "4 ON ONE ROW","5 ON ONE ROW","BINGO"
     ]
   }
+
 };
 
 const $ = id => document.getElementById(id);
@@ -715,8 +1003,10 @@ const songFiles = {
 };
 
 const CELEBRATION_SECONDS = 50;
+const TOMBOLA_SECONDS = 120;
 
 let lang = localStorage.getItem("pepeBingoLang") || "it";
+
 if (!translations[lang]) lang = "it";
 
 let role = null;
@@ -737,6 +1027,7 @@ let activeSource = null;
 let audioGeneration = 0;
 let audioTimer = null;
 let stateVersion = 0;
+let confettiRunning = false;
 
 const audioBuffers = new Map();
 
@@ -745,9 +1036,11 @@ function t(key) {
 }
 
 function setLang(value) {
+
   lang = value;
 
   localStorage.setItem("pepeBingoLang", lang);
+
   document.documentElement.lang = lang;
 
   document.querySelectorAll("[data-t]").forEach(el => {
@@ -760,18 +1053,26 @@ function setLang(value) {
 
   $("nickname").placeholder = t("nickname");
   $("password").placeholder = t("password");
-  $("volume").setAttribute("aria-label", t("volume"));
+
+  $("volume").setAttribute(
+    "aria-label", t("volume")
+  );
 
   updateControls();
   render();
 }
 
 function show(id) {
+
   [
     "menu","loginHost","loginPlayer",
     "hostScreen","playerScreen"
   ].forEach(name => {
-    $(name).classList.toggle("hidden", name !== id);
+
+    $(name).classList.toggle(
+      "hidden", name !== id
+    );
+
   });
 
   $("status").textContent = "";
@@ -786,22 +1087,30 @@ async function api(action, data = {}) {
   }, 30000);
 
   try {
-    const response = await fetch("/api/bingo/" + action, {
-      method: "POST",
-      cache: "no-store",
-      signal: controller.signal,
-      headers: {
-        "Content-Type":"application/json"
-      },
-      body: JSON.stringify({token, ...data})
-    });
+
+    const response = await fetch(
+      "/api/bingo/" + action,
+      {
+        method: "POST",
+        cache: "no-store",
+        signal: controller.signal,
+        headers: {
+          "Content-Type":"application/json"
+        },
+        body: JSON.stringify({token, ...data})
+      }
+    );
 
     if (!response.ok) {
+
       let details = "";
 
       try {
+
         const result = await response.json();
+
         details = result.error || "";
+
       } catch(e) {}
 
       throw new Error(
@@ -816,11 +1125,13 @@ async function api(action, data = {}) {
     return await response.json();
 
   } finally {
+
     clearTimeout(timeout);
   }
 }
 
 async function joinHost() {
+
   if (busy) return;
 
   busy = true;
@@ -828,6 +1139,7 @@ async function joinHost() {
   unlockSound().catch(() => {});
 
   try {
+
     const result = await api("host", {
       password: $("password").value
     });
@@ -835,58 +1147,77 @@ async function joinHost() {
     token = result.token;
     role = "host";
 
-    sessionStorage.setItem("pepeBingoHost", token);
+    sessionStorage.setItem(
+      "pepeBingoHost", token
+    );
 
     $("password").value = "";
+
     show("hostScreen");
 
     state = await api("state");
 
   } catch(e) {
+
     $("status").textContent = e.message;
+
   } finally {
+
     busy = false;
     render();
   }
 }
 
 async function joinPlayer() {
+
   if (busy) return;
 
   const nickname = $("nickname").value.trim();
 
   if (!nickname) {
+
     $("status").textContent = t("required");
+
     return;
   }
 
   busy = true;
 
   try {
+
     const result = await api("join", {
       nickname,
-      resumeToken: localStorage.getItem("pepeBingoPlayer")
+      resumeToken: localStorage.getItem(
+        "pepeBingoPlayer"
+      )
     });
 
     token = result.token;
     role = "player";
 
-    localStorage.setItem("pepeBingoPlayer", token);
+    localStorage.setItem(
+      "pepeBingoPlayer", token
+    );
 
     show("playerScreen");
 
     state = await api("state");
 
   } catch(e) {
+
     $("status").textContent = e.message;
+
   } finally {
+
     busy = false;
     render();
   }
 }
 
 function leaveGame() {
+
   stopAwardAudio();
+  stopConfetti();
 
   stateVersion++;
 
@@ -897,11 +1228,13 @@ function leaveGame() {
   lastNumber = null;
 
   $("announcement").classList.add("hidden");
+  $("finalScreen").classList.add("hidden");
 
   show("menu");
 }
 
 async function refresh() {
+
   if (!role || busy || drawing || polling) return;
 
   polling = true;
@@ -911,6 +1244,7 @@ async function refresh() {
   const previousVersion = stateVersion;
 
   try {
+
     const result = await api("state");
 
     if (!busy &&
@@ -920,29 +1254,38 @@ async function refresh() {
         stateVersion === previousVersion) {
 
       state = result;
+
       render();
     }
 
   } catch(e) {
+
     $("status").textContent = t("offline");
+
   } finally {
+
     polling = false;
   }
 }
 
 async function unlockSound() {
+
   const Audio = window.AudioContext ||
     window.webkitAudioContext;
 
   if (!Audio) {
+
     throw new Error("Web Audio unavailable");
   }
 
   if (!audioContext) {
+
     audioContext = new Audio();
 
     masterGain = audioContext.createGain();
+
     masterGain.gain.value = volume;
+
     masterGain.connect(audioContext.destination);
   }
 
@@ -964,11 +1307,13 @@ async function unlockSound() {
   updateControls();
 
   if (!audioReady) {
+
     throw new Error("Audio suspended");
   }
 }
 
 async function loadSong(url) {
+
   const absoluteUrl = new URL(
     url, window.location.href
   ).href;
@@ -980,6 +1325,7 @@ async function loadSong(url) {
       const response = await fetch(absoluteUrl);
 
       if (!response.ok) {
+
         throw new Error("Audio file unavailable");
       }
 
@@ -992,6 +1338,7 @@ async function loadSong(url) {
     audioBuffers.set(absoluteUrl, promise);
 
     promise.catch(() => {
+
       audioBuffers.delete(absoluteUrl);
     });
   }
@@ -1000,12 +1347,15 @@ async function loadSong(url) {
 }
 
 async function activateAudio() {
+
   if (role !== "host") return;
 
   audioStatusKey = "loadingAudio";
+
   updateControls();
 
   try {
+
     await unlockSound();
 
     playEffect(true);
@@ -1028,24 +1378,29 @@ async function activateAudio() {
       t("audioLoaded") + ": " + loaded + " / 5";
 
   } catch(e) {
+
     audioReady = false;
+
     audioStatusKey = "audioError";
+
     updateControls();
   }
 }
 
-// FUNZIONE DI ESTRAZIONE INDIPENDENTE.
-// Nessun controllo sul numero di giocatori.
-// Nessuna dipendenza dall'attivazione audio.
+// ESTRAZIONE INDIPENDENTE.
+// Mantiene la correzione per Android.
 
 async function extractBingoNumber(event) {
 
   if (event) {
+
     event.preventDefault();
   }
 
   if (role !== "host") {
+
     alert(t("denied"));
+
     return;
   }
 
@@ -1055,7 +1410,9 @@ async function extractBingoNumber(event) {
       state.status === "celebrating" ||
       state.status === "finished"
   )) {
+
     alert(t(state.status));
+
     return;
   }
 
@@ -1074,22 +1431,19 @@ async function extractBingoNumber(event) {
 
   try {
 
-    // L'animazione non controlla l'estrazione.
-
     try {
+
       $("disc").classList.add("spinning");
+
     } catch(animationError) {
+
       console.error(animationError);
     }
 
-    // Attesa per l'effetto della ruota.
-
     await new Promise(resolve => {
+
       setTimeout(resolve, 2200);
     });
-
-    // Il server estrae il numero.
-    // Funziona anche con zero giocatori.
 
     const result = await api("draw");
 
@@ -1118,29 +1472,34 @@ async function extractBingoNumber(event) {
     );
 
     try {
+
       render();
+
     } catch(renderError) {
+
       console.error(renderError);
 
       if (!errorMessage) {
+
         errorMessage = renderError.message;
       }
     }
 
     if (errorMessage) {
+
       $("status").textContent = errorMessage;
+
       alert(errorMessage);
     }
   }
 }
 
-// Comandi diversi dall'estrazione.
-
-async function command(action) {
+async function bingoCommand(action) {
 
   if (role !== "host" || busy || drawing) return;
 
   busy = true;
+
   stateVersion++;
 
   $("drawButton").disabled = true;
@@ -1162,15 +1521,19 @@ async function command(action) {
     render();
 
     if (errorMessage) {
+
       $("status").textContent = errorMessage;
+
       alert(errorMessage);
     }
   }
 }
 
 function resetGame() {
+
   if (confirm(t("confirm"))) {
-    command("reset");
+
+    bingoCommand("reset");
   }
 }
 
@@ -1217,9 +1580,11 @@ function playEffect(force = false) {
   try {
 
     const oscillator = audioContext.createOscillator();
+
     const gain = audioContext.createGain();
 
     oscillator.type = "sine";
+
     oscillator.frequency.value = 660;
 
     gain.gain.setValueAtTime(
@@ -1233,12 +1598,103 @@ function playEffect(force = false) {
     );
 
     oscillator.connect(gain);
+
     gain.connect(masterGain);
 
     oscillator.start();
+
     oscillator.stop(audioContext.currentTime + .3);
 
   } catch(e) {}
+}
+
+// CORIANDOLI DELLA TOMBOLA
+
+function startConfetti() {
+
+  if (confettiRunning) return;
+
+  confettiRunning = true;
+
+  const container = $("confetti");
+
+  container.replaceChildren();
+
+  const colors = [
+    "#72263e",
+    "#922c46",
+    "#b7354d",
+    "#d14a58",
+    "#50172b",
+    "#c5ac95",
+    "#e7ddd0"
+  ];
+
+  const count = window.innerWidth < 700
+    ? 65
+    : 110;
+
+  for (let i = 0; i < count; i++) {
+
+    const piece = document.createElement("div");
+
+    piece.className = "confetti-piece";
+
+    piece.style.left =
+      Math.random() * 100 + "%";
+
+    piece.style.width =
+      5 + Math.random() * 9 + "px";
+
+    piece.style.height =
+      9 + Math.random() * 14 + "px";
+
+    piece.style.backgroundColor =
+      colors[Math.floor(
+        Math.random() * colors.length
+      )];
+
+    piece.style.animationDuration =
+      4 + Math.random() * 6 + "s";
+
+    piece.style.animationDelay =
+      -Math.random() * 10 + "s";
+
+    piece.style.setProperty(
+      "--drift",
+      Math.random() * 160 - 80 + "px"
+    );
+
+    container.append(piece);
+  }
+
+  container.classList.remove("hidden");
+}
+
+function stopConfetti() {
+
+  if (!confettiRunning) return;
+
+  confettiRunning = false;
+
+  $("confetti").classList.add("hidden");
+
+  $("confetti").replaceChildren();
+}
+
+function showFinalScreen() {
+
+  $("announcement").classList.add("hidden");
+
+  $("finalReset").classList.toggle(
+    "hidden", role !== "host"
+  );
+
+  $("finalLeave").classList.toggle(
+    "hidden", role !== "player"
+  );
+
+  $("finalScreen").classList.remove("hidden");
 }
 
 function render() {
@@ -1246,6 +1702,7 @@ function render() {
   if (!state || !role) return;
 
   const numbers = state.drawn || [];
+
   const drawn = new Set(numbers);
 
   const last = numbers.length
@@ -1258,6 +1715,7 @@ function render() {
   if (last !== lastNumber) {
 
     if (last !== "—" && !state.celebration) {
+
       playEffect();
     }
 
@@ -1316,8 +1774,6 @@ function render() {
   renderPrizes("hostPrizes");
   renderPrizes("playerPrizes");
 
-  // Nessun blocco legato ai giocatori collegati.
-
   $("drawButton").disabled =
     busy ||
     drawing ||
@@ -1334,11 +1790,15 @@ function render() {
 
   if (award) {
 
+    $("finalScreen").classList.add("hidden");
+
     const index = categories.indexOf(award.category);
 
     const isMine = role === "player" &&
       state.me &&
       state.me.id === award.playerId;
+
+    const isTombola = award.category === "tombola";
 
     $("awardTitle").textContent =
       (isMine ? t("won") + " " : "") +
@@ -1352,7 +1812,20 @@ function render() {
       [award.song, award.artist]
         .filter(Boolean).join(" — ");
 
+    $("announcement").classList.toggle(
+      "grand-finale", isTombola
+    );
+
     $("announcement").classList.remove("hidden");
+
+    if (isTombola) {
+
+      startConfetti();
+
+    } else {
+
+      stopConfetti();
+    }
 
     if (currentAward !== award.id) {
 
@@ -1363,6 +1836,7 @@ function render() {
       $("awardAudioControls").classList.add("hidden");
 
       if (role === "host") {
+
         playAward(award);
       }
     }
@@ -1373,11 +1847,28 @@ function render() {
 
     $("announcement").classList.add("hidden");
 
+    $("announcement").classList.remove("grand-finale");
+
+    stopConfetti();
+
     if (currentAward !== null) {
 
       currentAward = null;
 
       stopAwardAudio();
+    }
+
+    if (
+      state.status === "finished" &&
+      state.winners &&
+      state.winners.tombola
+    ) {
+
+      showFinalScreen();
+
+    } else {
+
+      $("finalScreen").classList.add("hidden");
     }
   }
 }
@@ -1398,9 +1889,24 @@ function updateCountdown() {
     Math.ceil((award.endsAt - Date.now()) / 1000)
   );
 
-  $("awardCountdown").textContent = seconds;
+  if (award.category === "tombola") {
+
+    const minutes = Math.floor(seconds / 60);
+
+    const remainder = String(
+      seconds % 60
+    ).padStart(2, "0");
+
+    $("awardCountdown").textContent =
+      minutes + ":" + remainder;
+
+  } else {
+
+    $("awardCountdown").textContent = seconds;
+  }
 
   if (seconds === 0 && role === "host") {
+
     stopAwardAudio();
   }
 }
@@ -1410,6 +1916,7 @@ function setVolume(value) {
   volume = Number(value);
 
   if (masterGain) {
+
     masterGain.gain.value = volume;
   }
 
@@ -1444,14 +1951,18 @@ function stopAwardAudio() {
   if (audioTimer) {
 
     clearTimeout(audioTimer);
+
     audioTimer = null;
   }
 
   if (activeSource) {
 
     try {
+
       activeSource.stop();
+
       activeSource.disconnect();
+
     } catch(e) {}
 
     activeSource = null;
@@ -1460,6 +1971,7 @@ function stopAwardAudio() {
   const audio = $("celebration");
 
   audio.pause();
+
   audio.onloadedmetadata = null;
   audio.ontimeupdate = null;
   audio.onerror = null;
@@ -1467,7 +1979,18 @@ function stopAwardAudio() {
 
 function awardTiming(award) {
 
-  const duration = CELEBRATION_SECONDS;
+  const fallbackDuration =
+    award.category === "tombola"
+      ? TOMBOLA_SECONDS
+      : CELEBRATION_SECONDS;
+
+  const suppliedDuration = Number(award.duration);
+
+  const duration =
+    Number.isFinite(suppliedDuration) &&
+    suppliedDuration > 0
+      ? suppliedDuration
+      : fallbackDuration;
 
   const remaining = award.endsAt
     ? Math.max(
@@ -1485,8 +2008,12 @@ function awardTiming(award) {
   );
 
   return {
+
     remaining,
-    offset: Math.max(0, Number(award.start) || 0) + elapsed
+
+    offset:
+      Math.max(0, Number(award.start) || 0) +
+      elapsed
   };
 }
 
@@ -1547,6 +2074,7 @@ async function playAward(award) {
     const source = audioContext.createBufferSource();
 
     source.buffer = buffer;
+
     source.connect(masterGain);
 
     activeSource = source;
@@ -1567,8 +2095,15 @@ async function playAward(award) {
     source.onended = () => {
 
       if (activeSource === source) {
+
         activeSource = null;
       }
+
+      try {
+
+        source.disconnect();
+
+      } catch(e) {}
     };
 
   } catch(e) {
@@ -1601,12 +2136,15 @@ function manualAwardAudio() {
   unlockSound().catch(() => {});
 
   const generation = audioGeneration;
+
   const audio = $("celebration");
+
   const timing = awardTiming(award);
 
   if (timing.remaining <= 0) return;
 
   audio.src = url;
+
   audio.volume = volume;
 
   audio.onloadedmetadata = () => {
@@ -1659,15 +2197,21 @@ function manualAwardAudio() {
   });
 }
 
-// Collegamento diretto del pulsante.
-// Nessun onclick HTML per l'estrazione.
+// COLLEGAMENTO DIRETTO DEI PULSANTI.
+// Compatibilità Android e iPhone.
 
 document.getElementById("drawButton")
   .addEventListener("click", extractBingoNumber);
 
+document.getElementById("resume")
+  .addEventListener("click", () => {
+    bingoCommand("resume");
+  });
+
 setLang(lang);
 
 setInterval(refresh, 1000);
+
 setInterval(updateCountdown, 250);
 
 (async function reconnect() {
