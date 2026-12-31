@@ -7,7 +7,9 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const PASSWORD = process.env.BINGO_HOST_PASSWORD;
 const MAX_PLAYERS = 60;
+
 const CELEBRATION_TIME = 50000;
+const TOMBOLA_TIME = 120000;
 
 const DATA_FILE = process.env.BINGO_DATA_FILE ||
   path.join(__dirname, "bingo-state.json");
@@ -59,6 +61,12 @@ const prizes = [
     file: "we-are-the-champions.mp3"
   }
 ];
+
+function celebrationDuration(category) {
+  return category === "tombola"
+    ? TOMBOLA_TIME
+    : CELEBRATION_TIME;
+}
 
 function randomId() {
   return crypto.randomBytes(32).toString("hex");
@@ -294,10 +302,13 @@ function findWinners(number) {
       song: prize.song,
       artist: prize.artist,
       audioUrl: "/bingo-audio/" + prize.file,
+
       start: Number.isFinite(configuredStart)
         ? Math.max(0, configuredStart)
         : 0,
-      duration: CELEBRATION_TIME / 1000,
+
+      duration: celebrationDuration(prize.key) / 1000,
+
       endsAt: null
     };
 
@@ -310,8 +321,12 @@ function nextCelebration() {
   if (game.queue.length) {
     const award = game.queue.shift();
 
-    award.duration = CELEBRATION_TIME / 1000;
-    award.endsAt = Date.now() + CELEBRATION_TIME;
+    const duration = celebrationDuration(
+      award.category
+    );
+
+    award.duration = duration / 1000;
+    award.endsAt = Date.now() + duration;
 
     game.celebration = award;
     game.status = "celebrating";
@@ -490,10 +505,6 @@ app.post(
         error: "Draw unavailable"
       });
     }
-
-    // Nessun blocco basato sul numero
-    // di giocatori collegati.
-    // Si può estrarre anche con zero giocatori.
 
     const drawn = new Set(game.drawn);
     const available = [];
