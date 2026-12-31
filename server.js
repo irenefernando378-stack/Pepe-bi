@@ -297,7 +297,7 @@ function findWinners(number) {
       start: Number.isFinite(configuredStart)
         ? Math.max(0, configuredStart)
         : 0,
-      duration: 25,
+      duration: CELEBRATION_TIME / 1000,
       endsAt: null
     };
 
@@ -310,6 +310,7 @@ function nextCelebration() {
   if (game.queue.length) {
     const award = game.queue.shift();
 
+    award.duration = CELEBRATION_TIME / 1000;
     award.endsAt = Date.now() + CELEBRATION_TIME;
 
     game.celebration = award;
@@ -490,11 +491,9 @@ app.post(
       });
     }
 
-    if (!connectedPlayers()) {
-      return res.status(409).json({
-        error: "No connected players"
-      });
-    }
+    // Nessun blocco basato sul numero
+    // di giocatori collegati.
+    // Si può estrarre anche con zero giocatori.
 
     const drawn = new Set(game.drawn);
     const available = [];
