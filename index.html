@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="it">
 <head>
@@ -98,12 +99,8 @@ h2 { font-size: 28px; }
   stroke-width: 1.8;
   stroke-linecap: round;
 }
-.sparkle {
-  fill: var(--wine);
-}
-.sparkle-soft {
-  fill: #b7a491;
-}
+.sparkle { fill: var(--wine); }
+.sparkle-soft { fill: #b7a491; }
 .panel {
   background: var(--white);
   border: 1px solid var(--border);
@@ -153,9 +150,7 @@ input {
   max-width: 100%;
   margin: 8px 0;
 }
-.hidden {
-  display: none !important;
-}
+.hidden { display: none !important; }
 .host-layout {
   display: grid;
   grid-template-columns: 1.2fr 1fr;
@@ -278,6 +273,7 @@ input {
   place-content: center;
   text-align: center;
   padding: 25px;
+  overflow: auto;
 }
 #awardTitle {
   font-size: clamp(40px, 9vw, 100px);
@@ -288,7 +284,7 @@ input {
   font-weight: bold;
   overflow-wrap: anywhere;
 }
-#status {
+#status, #audioStatus, #awardAudioStatus {
   font-family: Arial, sans-serif;
   font-size: 14px;
   padding: 15px;
@@ -304,22 +300,14 @@ input {
   justify-content: center;
 }
 @media(max-width: 700px) {
-  .host-layout {
-    grid-template-columns: 1fr;
-  }
+  .host-layout { grid-template-columns: 1fr; }
   .number {
     font-size: 13px;
     padding: 9px 0;
   }
-  .panel {
-    padding: 15px;
-  }
-  .menu {
-    padding: 35px 20px 20px;
-  }
-  .cell {
-    padding: 12px 0;
-  }
+  .panel { padding: 15px; }
+  .menu { padding: 35px 20px 20px; }
+  .cell { padding: 12px 0; }
 }
 </style>
 </head>
@@ -490,6 +478,10 @@ input {
   <h2 data-t="control"></h2>
   <p id="playerCount"></p>
 
+  <button id="audioButton"
+    onclick="activateAudio()"></button>
+  <div id="audioStatus"></div>
+
   <div class="host-layout">
     <div>
       <h2 data-t="board"></h2>
@@ -514,12 +506,11 @@ input {
   <div id="hostPrizes" class="prizes"></div>
 
   <div class="controls">
-    <button id="musicButton"
-      onclick="toggleMusic()"></button>
     <button id="effectsButton"
       onclick="toggleEffects()"></button>
+    <label data-t="volume" for="volume"></label>
     <input id="volume" type="range"
-      min="0" max="1" step=".05" value=".5"
+      min="0" max="1" step=".05" value=".8"
       oninput="setVolume(this.value)">
     <button class="secondary" data-t="reset"
       onclick="resetGame()"></button>
@@ -548,12 +539,18 @@ input {
   <div id="awardName"></div>
   <p id="awardSong"></p>
   <h2 id="awardCountdown"></h2>
+
+  <div id="awardAudioControls" class="hidden">
+    <button data-t="playMusic"
+      onclick="manualAwardAudio()"></button>
+    <div id="awardAudioStatus"></div>
+  </div>
 </div>
 
-<audio id="background" loop preload="none"></audio>
-<audio id="celebration" preload="none"></audio>
+<audio id="celebration" preload="auto"></audio>
 
 <script>
+
 const translations = {
   it: {
     newyear: "BUON ANNO!",
@@ -570,8 +567,12 @@ const translations = {
     ticket: "La tua cartella",
     draw: "ESTRAI NUMERO",
     resume: "Continua",
-    musicOn: "Musica ON",
-    musicOff: "Musica OFF",
+    activateAudio: "🔊 ATTIVA AUDIO",
+    audioReady: "🔊 AUDIO ATTIVO",
+    loadingAudio: "Caricamento delle canzoni...",
+    audioLoaded: "Canzoni caricate",
+    audioError: "Audio non disponibile. Riprova.",
+    playMusic: "▶ RIPRODUCI MUSICA",
     effectsOn: "Effetti ON",
     effectsOff: "Effetti OFF",
     volume: "Volume",
@@ -610,8 +611,12 @@ const translations = {
     ticket: "Din bingobricka",
     draw: "DRA NUMMER",
     resume: "Fortsätt",
-    musicOn: "Musik PÅ",
-    musicOff: "Musik AV",
+    activateAudio: "🔊 AKTIVERA LJUD",
+    audioReady: "🔊 LJUD AKTIVERAT",
+    loadingAudio: "Laddar låtar...",
+    audioLoaded: "Låtarna är laddade",
+    audioError: "Ljudet är inte tillgängligt. Försök igen.",
+    playMusic: "▶ SPELA MUSIK",
     effectsOn: "Ljudeffekter PÅ",
     effectsOff: "Ljudeffekter AV",
     volume: "Volym",
@@ -650,8 +655,12 @@ const translations = {
     ticket: "Your bingo card",
     draw: "DRAW NUMBER",
     resume: "Continue",
-    musicOn: "Music ON",
-    musicOff: "Music OFF",
+    activateAudio: "🔊 ENABLE AUDIO",
+    audioReady: "🔊 AUDIO ENABLED",
+    loadingAudio: "Loading songs...",
+    audioLoaded: "Songs loaded",
+    audioError: "Audio unavailable. Please try again.",
+    playMusic: "▶ PLAY MUSIC",
     effectsOn: "Sound effects ON",
     effectsOff: "Sound effects OFF",
     volume: "Volume",
@@ -683,6 +692,14 @@ const categories = [
   "ambo","terno","quaterna","cinquina","tombola"
 ];
 
+const songFiles = {
+  ambo: "/bingo-audio/mamma-mia.mp3",
+  terno: "/bingo-audio/rasputin.mp3",
+  quaterna: "/bingo-audio/ymca.mp3",
+  cinquina: "/bingo-audio/final-countdown.mp3",
+  tombola: "/bingo-audio/we-are-the-champions.mp3"
+};
+
 let lang = localStorage.getItem("pepeBingoLang") || "it";
 if (!translations[lang]) lang = "it";
 
@@ -690,12 +707,20 @@ let role = null;
 let token = null;
 let state = null;
 let busy = false;
+let polling = false;
 let currentAward = null;
-let musicEnabled = false;
 let effects = true;
-let volume = .5;
+let volume = .8;
 let audioContext = null;
+let masterGain = null;
+let audioReady = false;
+let audioStatusKey = "";
 let lastNumber = null;
+let activeSource = null;
+let audioGeneration = 0;
+let audioTimer = null;
+
+const audioBuffers = new Map();
 
 function t(key) {
   return translations[lang][key] || key;
@@ -754,6 +779,8 @@ async function joinHost() {
   if (busy) return;
 
   busy = true;
+
+  unlockSound().catch(() => {});
 
   try {
     const result = await api("host", {
@@ -814,6 +841,8 @@ async function joinPlayer() {
 }
 
 function leaveGame() {
+  stopAwardAudio();
+
   role = null;
   token = null;
   state = null;
@@ -826,9 +855,9 @@ function leaveGame() {
 }
 
 async function refresh() {
-  if (!role || busy) return;
+  if (!role || busy || polling) return;
 
-  busy = true;
+  polling = true;
 
   const previousRole = role;
   const previousToken = token;
@@ -836,33 +865,118 @@ async function refresh() {
   try {
     const result = await api("state");
 
-    if (role === previousRole && token === previousToken) {
+    if (!busy &&
+        role === previousRole &&
+        token === previousToken) {
       state = result;
+      render();
     }
-
-    busy = false;
-    render();
 
   } catch(e) {
     $("status").textContent = t("offline");
   } finally {
-    busy = false;
+    polling = false;
   }
 }
 
-function unlockSound() {
+async function unlockSound() {
+  const Audio = window.AudioContext ||
+    window.webkitAudioContext;
+
+  if (!Audio) {
+    throw new Error("Web Audio unavailable");
+  }
+
+  if (!audioContext) {
+    audioContext = new Audio();
+
+    masterGain = audioContext.createGain();
+    masterGain.gain.value = volume;
+    masterGain.connect(audioContext.destination);
+  }
+
+  const resumePromise = audioContext.resume();
+
+  const silent = audioContext.createBufferSource();
+  silent.buffer = audioContext.createBuffer(
+    1, 1, audioContext.sampleRate
+  );
+
+  silent.connect(masterGain);
+  silent.start(0);
+
+  await resumePromise;
+
+  audioReady = audioContext.state === "running";
+
+  updateControls();
+
+  if (!audioReady) {
+    throw new Error("Audio suspended");
+  }
+}
+
+async function loadSong(url) {
+  const absoluteUrl = new URL(
+    url, window.location.href
+  ).href;
+
+  if (!audioBuffers.has(absoluteUrl)) {
+    const promise = (async () => {
+      const response = await fetch(absoluteUrl);
+
+      if (!response.ok) {
+        throw new Error("Audio file unavailable");
+      }
+
+      const bytes = await response.arrayBuffer();
+
+      return await audioContext.decodeAudioData(bytes);
+    })();
+
+    audioBuffers.set(absoluteUrl, promise);
+
+    promise.catch(() => {
+      audioBuffers.delete(absoluteUrl);
+    });
+  }
+
+  return audioBuffers.get(absoluteUrl);
+}
+
+async function activateAudio() {
+  if (role !== "host") return;
+
+  audioStatusKey = "loadingAudio";
+  updateControls();
+
   try {
-    const Audio = window.AudioContext ||
-      window.webkitAudioContext;
+    await unlockSound();
 
-    if (!audioContext && Audio) {
-      audioContext = new Audio();
-    }
+    playEffect(true);
 
-    if (audioContext) {
-      audioContext.resume().catch(() => {});
-    }
-  } catch(e) {}
+    const results = await Promise.allSettled(
+      Object.values(songFiles).map(loadSong)
+    );
+
+    const loaded = results.filter(
+      result => result.status === "fulfilled"
+    ).length;
+
+    audioStatusKey = loaded === 5
+      ? "audioLoaded"
+      : "audioError";
+
+    updateControls();
+
+    $("audioStatus").textContent =
+      t("audioLoaded") + ": " + loaded + " / 5";
+
+  } catch(e) {
+    audioReady = false;
+    audioStatusKey = "audioError";
+    updateControls();
+  }
 }
 
 async function command(action) {
@@ -871,7 +985,7 @@ async function command(action) {
   busy = true;
   $("draw").disabled = true;
 
-  unlockSound();
+  unlockSound().catch(() => {});
 
   try {
     if (action === "draw") {
@@ -927,8 +1041,11 @@ function renderPrizes(id) {
   });
 }
 
-function playEffect() {
-  if (!effects || !audioContext || role !== "host") return;
+function playEffect(force = false) {
+  if ((!effects && !force) ||
+      !audioContext ||
+      role !== "host") return;
+
   if (volume === 0) return;
 
   try {
@@ -939,7 +1056,7 @@ function playEffect() {
     oscillator.frequency.value = 660;
 
     gain.gain.setValueAtTime(
-      volume * .15,
+      .15,
       audioContext.currentTime
     );
 
@@ -949,7 +1066,7 @@ function playEffect() {
     );
 
     oscillator.connect(gain);
-    gain.connect(audioContext.destination);
+    gain.connect(masterGain);
 
     oscillator.start();
     oscillator.stop(audioContext.currentTime + .3);
@@ -967,7 +1084,9 @@ function render() {
   $("playerBall").textContent = last;
 
   if (last !== lastNumber) {
-    if (last !== "—") playEffect();
+    if (last !== "—" && !state.celebration) {
+      playEffect();
+    }
     lastNumber = last;
   }
 
@@ -1037,7 +1156,7 @@ function render() {
 
     $("awardTitle").textContent =
       (isMine ? t("won") + " " : "") +
-      t("prizes")[index] + "!";
+      (t("prizes")[index] || award.category) + "!";
 
     $("awardName").textContent =
       (isMine ? "" : t("winner") + ": ") +
@@ -1052,6 +1171,10 @@ function render() {
     if (currentAward !== award.id) {
       currentAward = award.id;
 
+      $("awardAudioStatus").textContent = "";
+
+      $("awardAudioControls").classList.add("hidden");
+
       if (role === "host") {
         playAward(award);
       }
@@ -1064,12 +1187,7 @@ function render() {
 
     if (currentAward !== null) {
       currentAward = null;
-
-      $("celebration").pause();
-
-      if (musicEnabled && role === "host") {
-        $("background").play().catch(() => {});
-      }
+      stopAwardAudio();
     }
   }
 }
@@ -1088,86 +1206,218 @@ function updateCountdown() {
   );
 
   $("awardCountdown").textContent = seconds;
+
+  if (seconds === 0 && role === "host") {
+    stopAwardAudio();
+  }
 }
 
 function setVolume(value) {
   volume = Number(value);
 
-  $("background").volume = volume;
+  if (masterGain) {
+    masterGain.gain.value = volume;
+  }
+
   $("celebration").volume = volume;
 }
 
 function updateControls() {
-  $("musicButton").textContent =
-    t(musicEnabled ? "musicOn" : "musicOff");
+  $("audioButton").textContent =
+    t(audioReady ? "audioReady" : "activateAudio");
 
   $("effectsButton").textContent =
     t(effects ? "effectsOn" : "effectsOff");
+
+  $("audioStatus").textContent =
+    audioStatusKey ? t(audioStatusKey) : "";
 }
 
 function toggleEffects() {
   effects = !effects;
 
-  unlockSound();
+  unlockSound().catch(() => {});
 
   updateControls();
 }
 
-function toggleMusic() {
-  if (role !== "host") return;
+function stopAwardAudio() {
+  audioGeneration++;
 
-  unlockSound();
-
-  musicEnabled = !musicEnabled;
-
-  const audio = $("background");
-
-  if (musicEnabled && state?.backgroundAudio) {
-    audio.src = state.backgroundAudio;
-    audio.volume = volume;
-    audio.play().catch(() => {});
-  } else {
-    audio.pause();
+  if (audioTimer) {
+    clearTimeout(audioTimer);
+    audioTimer = null;
   }
 
-  updateControls();
-}
+  if (activeSource) {
+    try {
+      activeSource.stop();
+      activeSource.disconnect();
+    } catch(e) {}
 
-function playAward(award) {
-  $("background").pause();
+    activeSource = null;
+  }
 
   const audio = $("celebration");
 
   audio.pause();
+  audio.onloadedmetadata = null;
+  audio.ontimeupdate = null;
+  audio.onerror = null;
+}
 
-  if (!award.audioUrl) return;
+function awardTiming(award) {
+  const duration = Number(award.duration) || 50;
 
-  audio.src = award.audioUrl;
+  const remaining = award.endsAt
+    ? Math.max(0, (award.endsAt - Date.now()) / 1000)
+    : duration;
+
+  const elapsed = Math.max(0, duration - remaining);
+
+  return {
+    remaining: Math.min(duration, remaining),
+    offset: Math.max(0, Number(award.start) || 0) + elapsed
+  };
+}
+
+function showAudioFallback() {
+  if (role !== "host") return;
+
+  $("awardAudioControls").classList.remove("hidden");
+
+  $("awardAudioStatus").textContent = t("audioError");
+}
+
+async function playAward(award) {
+  if (role !== "host") return;
+
+  stopAwardAudio();
+
+  const generation = audioGeneration;
+
+  const url = award.audioUrl ||
+    songFiles[award.category];
+
+  if (!url) {
+    showAudioFallback();
+    return;
+  }
+
+  try {
+    if (!audioContext ||
+        audioContext.state !== "running") {
+      throw new Error("Audio not enabled");
+    }
+
+    const buffer = await loadSong(url);
+
+    if (generation !== audioGeneration ||
+        state?.celebration?.id !== award.id) {
+      return;
+    }
+
+    const timing = awardTiming(award);
+
+    if (timing.remaining <= 0) return;
+
+    if (timing.offset >= buffer.duration) {
+      throw new Error("Invalid song offset");
+    }
+
+    const source = audioContext.createBufferSource();
+
+    source.buffer = buffer;
+    source.connect(masterGain);
+
+    activeSource = source;
+
+    const playLength = Math.min(
+      timing.remaining,
+      buffer.duration - timing.offset
+    );
+
+    source.start(
+      0,
+      timing.offset,
+      playLength
+    );
+
+    $("awardAudioControls").classList.add("hidden");
+
+    source.onended = () => {
+      if (activeSource === source) {
+        activeSource = null;
+      }
+    };
+
+  } catch(e) {
+    if (generation === audioGeneration &&
+        state?.celebration?.id === award.id) {
+      showAudioFallback();
+    }
+  }
+}
+
+function manualAwardAudio() {
+  if (role !== "host" || !state?.celebration) return;
+
+  const award = state.celebration;
+
+  const url = award.audioUrl ||
+    songFiles[award.category];
+
+  if (!url) return;
+
+  stopAwardAudio();
+
+  unlockSound().catch(() => {});
+
+  const generation = audioGeneration;
+  const audio = $("celebration");
+  const timing = awardTiming(award);
+
+  if (timing.remaining <= 0) return;
+
+  audio.src = url;
   audio.volume = volume;
 
   audio.onloadedmetadata = () => {
-    const duration = award.duration || 25;
+    if (generation !== audioGeneration) return;
 
-    const elapsed = award.endsAt
-      ? Math.max(
-          0,
-          duration - (award.endsAt - Date.now()) / 1000
-        )
-      : 0;
+    const currentTiming = awardTiming(award);
 
-    if (elapsed >= duration) return;
+    if (currentTiming.offset >= audio.duration) {
+      audio.pause();
+      showAudioFallback();
+      return;
+    }
 
-    audio.currentTime = (award.start || 0) + elapsed;
-
-    audio.play().catch(() => {});
+    audio.currentTime = currentTiming.offset;
   };
 
-  audio.ontimeupdate = () => {
-    if (audio.currentTime >=
-      (award.start || 0) + (award.duration || 25)) {
-      audio.pause();
+  audio.onerror = () => {
+    if (generation === audioGeneration) {
+      showAudioFallback();
     }
   };
+
+  audio.play().then(() => {
+    if (generation !== audioGeneration) return;
+
+    $("awardAudioControls").classList.add("hidden");
+
+    audioTimer = setTimeout(() => {
+      if (generation === audioGeneration) {
+        audio.pause();
+      }
+    }, awardTiming(award).remaining * 1000);
+
+  }).catch(() => {
+    if (generation === audioGeneration) {
+      showAudioFallback();
+    }
+  });
 }
 
 setLang(lang);
@@ -1216,6 +1466,7 @@ setInterval(updateCountdown, 250);
   token = null;
   state = null;
 })();
+
 </script>
 
 </body>
