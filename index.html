@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BINGO - PEPE</title>
+<style>
+:root {
+  --bg: #f5f0e8;
+  --wine: #72263e;
+  --beige: #e7ddd0;
+  --border: #d9cbbd;
+  --white: #fdfbf7;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--wine);
+  font-family: Georgia, serif;
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px 0;
+  margin: 0 16px;
+  border-bottom: 2px solid var(--border);
+}
+.logo {
+  font-size: clamp(38px, 9vw, 58px);
+  font-weight: bold;
+  letter-spacing: 3px;
+  line-height: 1;
+}
+.subtitle {
+  font-family: Arial, sans-serif;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  margin-top: 12px;
+}
+.languages {
+  display: flex;
+  background: #e8d9c9;
+  border: 2px solid var(--border);
+  border-radius: 50px;
+  padding: 5px;
+}
+.languages button {
+  background: transparent;
+  color: #927775;
+  border-radius: 50%;
+  width: 39px;
+  height: 39px;
+  padding: 0;
+  margin: 0;
+  font-size: 14px;
+}
+.languages button.active {
+  background: var(--wine);
+  color: white;
+}
+main {
+  max-width: 1200px;
+  margin: auto;
+  padding: 16px;
+  text-align: center;
+}
+h1 {
+  font-size: clamp(38px, 9vw, 80px);
+  font-weight: bold;
+  letter-spacing: -1px;
+  margin: 65px 0 45px;
+}
+h2 { font-size: 28px; }
+.newyear {
+  font-size: clamp(35px, 8vw, 65px);
+  font-weight: bold;
+  margin: 35px 0 15px;
+}
+.festive {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  display: block;
+  overflow: visible;
+}
+.firework {
+  fill: none;
+  stroke: var(--wine);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.firework-soft {
+  fill: none;
+  stroke: #b7a491;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.sparkle {
+  fill: var(--wine);
+}
+.sparkle-soft {
+  fill: #b7a491;
+}
+.panel {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 24px;
+  margin: 20px auto;
+  box-shadow: 0 10px 35px #72263e08;
+}
+.menu {
+  padding: 40px 15px 25px;
+  max-width: 650px;
+}
+button, input {
+  font-family: Arial, sans-serif;
+  font-size: 17px;
+  border-radius: 8px;
+  padding: 16px 20px;
+}
+button {
+  background: var(--wine);
+  color: white;
+  border: 0;
+  font-weight: bold;
+  cursor: pointer;
+  margin: 5px;
+}
+button.secondary {
+  background: var(--beige);
+  color: var(--wine);
+}
+button:disabled {
+  opacity: .4;
+  cursor: default;
+}
+.menu button {
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  margin: 14px auto;
+  min-height: 57px;
+  font-size: 19px;
+}
+input {
+  border: 1px solid var(--border);
+  background: white;
+  color: var(--wine);
+  max-width: 100%;
+  margin: 8px 0;
+}
+.hidden {
+  display: none !important;
+}
+.host-layout {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 30px;
+  align-items: center;
+}
+.board {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 5px;
+}
+.number {
+  background: var(--beige);
+  border-radius: 5px;
+  padding: 12px 0;
+  font-size: 19px;
+  font-weight: bold;
+}
+.hit {
+  background: var(--wine) !important;
+  color: white !important;
+}
+.ticket {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 3px;
+  max-width: 700px;
+  margin: 25px auto;
+}
+.cell {
+  background: var(--beige);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 15px 0;
+  font-size: clamp(15px, 4vw, 28px);
+  font-weight: bold;
+}
+.empty {
+  background: #eee8df;
+  border-color: transparent;
+}
+.wheel {
+  position: relative;
+  width: min(320px, 75vw);
+  aspect-ratio: 1;
+  margin: 25px auto;
+}
+.disc {
+  position: absolute;
+  inset: 0;
+  border: 8px solid var(--wine);
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    var(--wine) 0deg 15deg,
+    var(--beige) 15deg 30deg
+  );
+}
+.disc.spinning {
+  animation: spin .45s linear infinite;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+.pointer {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 15px solid transparent;
+  border-right: 15px solid transparent;
+  border-top: 30px solid var(--wine);
+}
+.ball {
+  background: var(--wine);
+  color: white;
+  border: 5px solid var(--white);
+  border-radius: 50%;
+  width: 115px;
+  height: 115px;
+  display: grid;
+  place-items: center;
+  font-size: 55px;
+  font-weight: bold;
+}
+.wheel .ball {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+.prizes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 25px 0;
+}
+.prize {
+  background: var(--beige);
+  border-radius: 8px;
+  padding: 12px 8px;
+  flex: 1 1 110px;
+  overflow-wrap: anywhere;
+}
+.prize strong {
+  display: block;
+  margin-bottom: 7px;
+}
+.prize.won {
+  background: var(--wine);
+  color: white;
+}
+#announcement {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--bg);
+  display: grid;
+  place-content: center;
+  text-align: center;
+  padding: 25px;
+}
+#awardTitle {
+  font-size: clamp(40px, 9vw, 100px);
+  font-weight: bold;
+}
+#awardName {
+  font-size: clamp(30px, 7vw, 70px);
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+#status {
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+  padding: 15px;
+}
+#history {
+  line-height: 1.8;
+  margin: 20px 0;
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+}
+@media(max-width: 700px) {
+  .host-layout {
+    grid-template-columns: 1fr;
+  }
+  .number {
+    font-size: 13px;
+    padding: 9px 0;
+  }
+  .panel {
+    padding: 15px;
+  }
+  .menu {
+    padding: 35px 20px 20px;
+  }
+  .cell {
+    padding: 12px 0;
+  }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">PEPE</div>
+    <div class="subtitle">ITALIENSK RESTAURANG</div>
+  </div>
+  <div class="languages">
+    <button id="sv" onclick="setLang('sv')">SV</button>
+    <button id="it" onclick="setLang('it')">IT</button>
+    <button id="en" onclick="setLang('en')">EN</button>
+  </div>
+</header>
+
+<main>
+
+<h1>BINGO - PEPE</h1>
+
+<section id="menu">
+
+  <svg class="festive" viewBox="0 0 400 85" aria-hidden="true">
+
+    <g class="firework" transform="translate(60 40)">
+      <path d="M0 -9 V-32 M0 9 V32
+      M-9 0 H-32 M9 0 H32
+      M-7 -7 L-24 -24 M7 7 L24 24
+      M7 -7 L24 -24 M-7 7 L-24 24"/>
+      <circle r="3" fill="#72263e"/>
+    </g>
+
+    <g class="firework-soft" transform="translate(330 35)">
+      <path d="M0 -8 V-28 M0 8 V28
+      M-8 0 H-28 M8 0 H28
+      M-6 -6 L-20 -20 M6 6 L20 20
+      M6 -6 L20 -20 M-6 6 L-20 20"/>
+      <circle r="3" fill="#b7a491"/>
+    </g>
+
+    <g class="sparkle">
+      <path d="M140 15 L143 23 L151 26
+      L143 29 L140 37 L137 29 L129 26
+      L137 23 Z"/>
+      <path d="M265 45 L268 53 L276 56
+      L268 59 L265 67 L262 59 L254 56
+      L262 53 Z"/>
+      <circle cx="185" cy="58" r="2.5"/>
+      <circle cx="110" cy="66" r="2"/>
+      <circle cx="290" cy="13" r="2.5"/>
+    </g>
+
+    <g class="sparkle-soft">
+      <path d="M210 8 L213 17 L222 20
+      L213 23 L210 32 L207 23 L198 20
+      L207 17 Z"/>
+      <circle cx="162" cy="65" r="3"/>
+      <circle cx="245" cy="17" r="2"/>
+      <circle cx="30" cy="76" r="2"/>
+    </g>
+
+  </svg>
+
+  <div class="panel menu">
+    <button data-t="host"
+      onclick="show('loginHost')"></button>
+    <button class="secondary" data-t="player"
+      onclick="show('loginPlayer')"></button>
+  </div>
+
+  <div class="newyear" data-t="newyear">
+    BUON ANNO!
+  </div>
+
+  <svg class="festive" viewBox="0 0 400 115" aria-hidden="true">
+
+    <g class="firework-soft" transform="translate(65 45)">
+      <path d="M0 -8 V-30 M0 8 V30
+      M-8 0 H-30 M8 0 H30
+      M-6 -6 L-22 -22 M6 6 L22 22
+      M6 -6 L22 -22 M-6 6 L-22 22"/>
+    </g>
+
+    <g class="firework" transform="translate(335 45)">
+      <path d="M0 -8 V-30 M0 8 V30
+      M-8 0 H-30 M8 0 H30
+      M-6 -6 L-22 -22 M6 6 L22 22
+      M6 -6 L22 -22 M-6 6 L-22 22"/>
+    </g>
+
+    <g stroke="#72263e" stroke-width="2"
+       fill="none" stroke-linecap="round"
+       stroke-linejoin="round">
+
+      <g transform="translate(175 18) rotate(-17)">
+        <path d="M-14 0 H14 L11 29
+        Q0 44 -11 29 Z"/>
+        <path d="M0 38 V70 M-13 70 H13"/>
+        <path d="M-12 15 Q0 11 12 15"
+          stroke="#b7a491"/>
+        <circle cx="-3" cy="23" r="2"
+          stroke="#b7a491"/>
+        <circle cx="5" cy="17" r="1.5"
+          stroke="#b7a491"/>
+      </g>
+
+      <g transform="translate(225 18) rotate(17)">
+        <path d="M-14 0 H14 L11 29
+        Q0 44 -11 29 Z"/>
+        <path d="M0 38 V70 M-13 70 H13"/>
+        <path d="M-12 15 Q0 11 12 15"
+          stroke="#b7a491"/>
+        <circle cx="3" cy="23" r="2"
+          stroke="#b7a491"/>
+        <circle cx="-5" cy="17" r="1.5"
+          stroke="#b7a491"/>
+      </g>
+
+    </g>
+
+    <g class="sparkle">
+      <path d="M200 0 L203 7 L210 10
+      L203 13 L200 20 L197 13 L190 10
+      L197 7 Z"/>
+      <circle cx="125" cy="24" r="2.5"/>
+      <circle cx="278" cy="20" r="2.5"/>
+      <circle cx="115" cy="80" r="2"/>
+      <circle cx="285" cy="85" r="2"/>
+    </g>
+
+    <g class="sparkle-soft">
+      <path d="M130 50 L133 57 L140 60
+      L133 63 L130 70 L127 63 L120 60
+      L127 57 Z"/>
+      <path d="M270 50 L273 57 L280 60
+      L273 63 L270 70 L267 63 L260 60
+      L267 57 Z"/>
+    </g>
+
+  </svg>
+
+</section>
+
+<section id="loginHost" class="panel hidden">
+  <h2 data-t="host"></h2>
+  <input id="password" type="password"
+    autocomplete="current-password">
+  <div>
+    <button data-t="enter" onclick="joinHost()"></button>
+    <button class="secondary" data-t="back"
+      onclick="show('menu')"></button>
+  </div>
+</section>
+
+<section id="loginPlayer" class="panel hidden">
+  <h2 data-t="player"></h2>
+  <input id="nickname" maxlength="24"
+    autocomplete="nickname">
+  <div>
+    <button data-t="enter" onclick="joinPlayer()"></button>
+    <button class="secondary" data-t="back"
+      onclick="show('menu')"></button>
+  </div>
+</section>
+
+<section id="hostScreen" class="panel hidden">
+  <h2 data-t="control"></h2>
+  <p id="playerCount"></p>
+
+  <div class="host-layout">
+    <div>
+      <h2 data-t="board"></h2>
+      <div id="board" class="board"></div>
+    </div>
+    <div>
+      <h2 data-t="last"></h2>
+      <div class="wheel">
+        <div id="disc" class="disc"></div>
+        <div class="pointer"></div>
+        <div id="hostBall" class="ball">—</div>
+      </div>
+      <button id="draw" data-t="draw"
+        onclick="command('draw')"></button>
+      <button id="resume" class="secondary"
+        data-t="resume"
+        onclick="command('resume')"></button>
+    </div>
+  </div>
+
+  <div id="history"></div>
+  <div id="hostPrizes" class="prizes"></div>
+
+  <div class="controls">
+    <button id="musicButton"
+      onclick="toggleMusic()"></button>
+    <button id="effectsButton"
+      onclick="toggleEffects()"></button>
+    <input id="volume" type="range"
+      min="0" max="1" step=".05" value=".5"
+      oninput="setVolume(this.value)">
+    <button class="secondary" data-t="reset"
+      onclick="resetGame()"></button>
+  </div>
+</section>
+
+<section id="playerScreen" class="panel hidden">
+  <h2 id="playerName"></h2>
+  <div data-t="last"></div>
+  <div id="playerBall" class="ball"
+    style="margin:15px auto">—</div>
+  <h2 data-t="ticket"></h2>
+  <div id="ticket" class="ticket"></div>
+  <p id="progress"></p>
+  <div id="playerPrizes" class="prizes"></div>
+  <button class="secondary" data-t="leave"
+    onclick="leaveGame()"></button>
+</section>
+
+<div id="status" role="status"></div>
+
+</main>
+
+<div id="announcement" class="hidden">
+  <div id="awardTitle"></div>
+  <div id="awardName"></div>
+  <p id="awardSong"></p>
+  <h2 id="awardCountdown"></h2>
+</div>
+
+<audio id="background" loop preload="none"></audio>
+<audio id="celebration" preload="none"></audio>
+
+<script>
+const translations = {
+  it: {
+    newyear: "BUON ANNO!",
+    host: "Sono il presentatore",
+    player: "Entra come giocatore",
+    control: "Regia del Bingo",
+    enter: "Entra",
+    back: "Indietro",
+    leave: "Esci",
+    nickname: "Il tuo nickname",
+    password: "Password presentatore",
+    board: "Tabellone",
+    last: "Ultimo numero estratto",
+    ticket: "La tua cartella",
+    draw: "ESTRAI NUMERO",
+    resume: "Continua",
+    musicOn: "Musica ON",
+    musicOff: "Musica OFF",
+    effectsOn: "Effetti ON",
+    effectsOff: "Effetti OFF",
+    volume: "Volume",
+    reset: "Nuova partita",
+    confirm: "Vuoi iniziare una nuova partita?",
+    connected: "Giocatori collegati",
+    available: "Disponibile",
+    waiting: "In attesa delle estrazioni",
+    playing: "Partita in corso",
+    celebrating: "Premiazione in corso",
+    finished: "Partita terminata",
+    offline: "Connessione non disponibile",
+    denied: "Accesso non autorizzato",
+    error: "Operazione non disponibile",
+    required: "Inserisci il tuo nickname",
+    won: "HAI VINTO",
+    winner: "HA VINTO",
+    marked: "Numeri completati",
+    prizes: [
+      "AMBO","TERNO","QUATERNA",
+      "CINQUINA","TOMBOLA"
+    ]
+  },
+  sv: {
+    newyear: "GOTT NYTT ÅR!",
+    host: "Jag är spelledare",
+    player: "Gå med som spelare",
+    control: "Bingokontroll",
+    enter: "Gå med",
+    back: "Tillbaka",
+    leave: "Lämna",
+    nickname: "Ditt smeknamn",
+    password: "Spelledarens lösenord",
+    board: "Nummerbräde",
+    last: "Senast dragna nummer",
+    ticket: "Din bingobricka",
+    draw: "DRA NUMMER",
+    resume: "Fortsätt",
+    musicOn: "Musik PÅ",
+    musicOff: "Musik AV",
+    effectsOn: "Ljudeffekter PÅ",
+    effectsOff: "Ljudeffekter AV",
+    volume: "Volym",
+    reset: "Nytt spel",
+    confirm: "Vill du starta ett nytt spel?",
+    connected: "Anslutna spelare",
+    available: "Tillgängligt",
+    waiting: "Väntar på dragningen",
+    playing: "Spelet pågår",
+    celebrating: "Prisutdelning pågår",
+    finished: "Spelet är slut",
+    offline: "Ingen anslutning",
+    denied: "Åtkomst nekad",
+    error: "Åtgärden är inte tillgänglig",
+    required: "Ange ditt smeknamn",
+    won: "DU HAR VUNNIT",
+    winner: "VINNARE",
+    marked: "Markerade nummer",
+    prizes: [
+      "2 PÅ EN RAD","3 PÅ EN RAD",
+      "4 PÅ EN RAD","5 PÅ EN RAD","BINGO"
+    ]
+  },
+  en: {
+    newyear: "HAPPY NEW YEAR!",
+    host: "I am the host",
+    player: "Join as a player",
+    control: "Bingo control",
+    enter: "Join",
+    back: "Back",
+    leave: "Leave",
+    nickname: "Your nickname",
+    password: "Host password",
+    board: "Number board",
+    last: "Last number drawn",
+    ticket: "Your bingo card",
+    draw: "DRAW NUMBER",
+    resume: "Continue",
+    musicOn: "Music ON",
+    musicOff: "Music OFF",
+    effectsOn: "Sound effects ON",
+    effectsOff: "Sound effects OFF",
+    volume: "Volume",
+    reset: "New game",
+    confirm: "Start a new game?",
+    connected: "Connected players",
+    available: "Available",
+    waiting: "Waiting for the draw",
+    playing: "Game in progress",
+    celebrating: "Celebration in progress",
+    finished: "Game finished",
+    offline: "Connection unavailable",
+    denied: "Access denied",
+    error: "Action unavailable",
+    required: "Enter your nickname",
+    won: "YOU WON",
+    winner: "WINNER",
+    marked: "Marked numbers",
+    prizes: [
+      "2 ON ONE ROW","3 ON ONE ROW",
+      "4 ON ONE ROW","5 ON ONE ROW","BINGO"
+    ]
+  }
+};
+
+const $ = id => document.getElementById(id);
+
+const categories = [
+  "ambo","terno","quaterna","cinquina","tombola"
+];
+
+let lang = localStorage.getItem("pepeBingoLang") || "it";
+if (!translations[lang]) lang = "it";
+
+let role = null;
+let token = null;
+let state = null;
+let busy = false;
+let currentAward = null;
+let musicEnabled = false;
+let effects = true;
+let volume = .5;
+let audioContext = null;
+let lastNumber = null;
+
+function t(key) {
+  return translations[lang][key] || key;
+}
+
+function setLang(value) {
+  lang = value;
+
+  localStorage.setItem("pepeBingoLang", lang);
+  document.documentElement.lang = lang;
+
+  document.querySelectorAll("[data-t]").forEach(el => {
+    el.textContent = t(el.dataset.t);
+  });
+
+  ["sv","it","en"].forEach(code => {
+    $(code).classList.toggle("active", code === lang);
+  });
+
+  $("nickname").placeholder = t("nickname");
+  $("password").placeholder = t("password");
+  $("volume").setAttribute("aria-label", t("volume"));
+
+  updateControls();
+  render();
+}
+
+function show(id) {
+  [
+    "menu","loginHost","loginPlayer",
+    "hostScreen","playerScreen"
+  ].forEach(name => {
+    $(name).classList.toggle("hidden", name !== id);
+  });
+
+  $("status").textContent = "";
+}
+
+async function api(action, data = {}) {
+  const response = await fetch("/api/bingo/" + action, {
+    method: "POST",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({token, ...data})
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      response.status === 403 ? t("denied") : t("error")
+    );
+  }
+
+  return response.json();
+}
+
+async function joinHost() {
+  if (busy) return;
+
+  busy = true;
+
+  try {
+    const result = await api("host", {
+      password: $("password").value
+    });
+
+    token = result.token;
+    role = "host";
+
+    sessionStorage.setItem("pepeBingoHost", token);
+
+    $("password").value = "";
+    show("hostScreen");
+
+    state = await api("state");
+
+  } catch(e) {
+    $("status").textContent = e.message;
+  } finally {
+    busy = false;
+    render();
+  }
+}
+
+async function joinPlayer() {
+  if (busy) return;
+
+  const nickname = $("nickname").value.trim();
+
+  if (!nickname) {
+    $("status").textContent = t("required");
+    return;
+  }
+
+  busy = true;
+
+  try {
+    const result = await api("join", {
+      nickname,
+      resumeToken: localStorage.getItem("pepeBingoPlayer")
+    });
+
+    token = result.token;
+    role = "player";
+
+    localStorage.setItem("pepeBingoPlayer", token);
+
+    show("playerScreen");
+
+    state = await api("state");
+
+  } catch(e) {
+    $("status").textContent = e.message;
+  } finally {
+    busy = false;
+    render();
+  }
+}
+
+function leaveGame() {
+  role = null;
+  token = null;
+  state = null;
+  currentAward = null;
+  lastNumber = null;
+
+  $("announcement").classList.add("hidden");
+
+  show("menu");
+}
+
+async function refresh() {
+  if (!role || busy) return;
+
+  busy = true;
+
+  const previousRole = role;
+  const previousToken = token;
+
+  try {
+    const result = await api("state");
+
+    if (role === previousRole && token === previousToken) {
+      state = result;
+    }
+
+    busy = false;
+    render();
+
+  } catch(e) {
+    $("status").textContent = t("offline");
+  } finally {
+    busy = false;
+  }
+}
+
+function unlockSound() {
+  try {
+    const Audio = window.AudioContext ||
+      window.webkitAudioContext;
+
+    if (!audioContext && Audio) {
+      audioContext = new Audio();
+    }
+
+    if (audioContext) {
+      audioContext.resume().catch(() => {});
+    }
+  } catch(e) {}
+}
+
+async function command(action) {
+  if (role !== "host" || busy) return;
+
+  busy = true;
+  $("draw").disabled = true;
+
+  unlockSound();
+
+  try {
+    if (action === "draw") {
+      $("disc").classList.add("spinning");
+
+      await new Promise(resolve => {
+        setTimeout(resolve, 2200);
+      });
+    }
+
+    state = await api(action);
+
+  } catch(e) {
+    $("status").textContent = e.message;
+  } finally {
+    busy = false;
+    $("disc").classList.remove("spinning");
+    render();
+  }
+}
+
+function resetGame() {
+  if (confirm(t("confirm"))) {
+    command("reset");
+  }
+}
+
+function renderPrizes(id) {
+  const container = $(id);
+
+  container.replaceChildren();
+
+  categories.forEach((key, index) => {
+    const winner = state?.winners?.[key];
+
+    const box = document.createElement("div");
+
+    box.className = "prize" + (winner ? " won" : "");
+
+    const label = document.createElement("strong");
+
+    label.textContent = t("prizes")[index];
+
+    const name = document.createElement("div");
+
+    name.textContent = winner
+      ? winner.nickname
+      : t("available");
+
+    box.append(label, name);
+
+    container.append(box);
+  });
+}
+
+function playEffect() {
+  if (!effects || !audioContext || role !== "host") return;
+  if (volume === 0) return;
+
+  try {
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+
+    oscillator.type = "sine";
+    oscillator.frequency.value = 660;
+
+    gain.gain.setValueAtTime(
+      volume * .15,
+      audioContext.currentTime
+    );
+
+    gain.gain.exponentialRampToValueAtTime(
+      .001,
+      audioContext.currentTime + .3
+    );
+
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+
+    oscillator.start();
+    oscillator.stop(audioContext.currentTime + .3);
+
+  } catch(e) {}
+}
+
+function render() {
+  if (!state || !role) return;
+
+  const drawn = new Set(state.drawn || []);
+  const last = state.drawn?.at(-1) || "—";
+
+  $("hostBall").textContent = last;
+  $("playerBall").textContent = last;
+
+  if (last !== lastNumber) {
+    if (last !== "—") playEffect();
+    lastNumber = last;
+  }
+
+  $("playerCount").textContent =
+    t("connected") + ": " + (state.connected || 0);
+
+  $("history").textContent =
+    (state.drawn || []).join(" · ");
+
+  $("status").textContent =
+    t(state.status || "waiting");
+
+  $("board").replaceChildren();
+
+  for (let n = 1; n <= 90; n++) {
+    const cell = document.createElement("div");
+
+    cell.className =
+      "number" + (drawn.has(n) ? " hit" : "");
+
+    cell.textContent = n;
+
+    $("board").append(cell);
+  }
+
+  $("ticket").replaceChildren();
+
+  if (state.me) {
+    $("playerName").textContent = state.me.nickname;
+
+    let marked = 0;
+
+    state.me.ticket.flat().forEach(n => {
+      const cell = document.createElement("div");
+
+      cell.className = "cell" +
+        (!n ? " empty" : drawn.has(n) ? " hit" : "");
+
+      if (n && drawn.has(n)) marked++;
+
+      cell.textContent = n || "";
+
+      $("ticket").append(cell);
+    });
+
+    $("progress").textContent =
+      t("marked") + ": " + marked + " / 15";
+  }
+
+  renderPrizes("hostPrizes");
+  renderPrizes("playerPrizes");
+
+  $("draw").disabled = busy ||
+    ["celebrating","finished"].includes(state.status) ||
+    !state.connected;
+
+  $("resume").disabled =
+    state.status !== "celebrating";
+
+  const award = state.celebration;
+
+  if (award) {
+    const index = categories.indexOf(award.category);
+
+    const isMine = role === "player" &&
+      state.me?.id === award.playerId;
+
+    $("awardTitle").textContent =
+      (isMine ? t("won") + " " : "") +
+      t("prizes")[index] + "!";
+
+    $("awardName").textContent =
+      (isMine ? "" : t("winner") + ": ") +
+      award.nickname;
+
+    $("awardSong").textContent =
+      [award.song, award.artist]
+        .filter(Boolean).join(" — ");
+
+    $("announcement").classList.remove("hidden");
+
+    if (currentAward !== award.id) {
+      currentAward = award.id;
+
+      if (role === "host") {
+        playAward(award);
+      }
+    }
+
+    updateCountdown();
+
+  } else {
+    $("announcement").classList.add("hidden");
+
+    if (currentAward !== null) {
+      currentAward = null;
+
+      $("celebration").pause();
+
+      if (musicEnabled && role === "host") {
+        $("background").play().catch(() => {});
+      }
+    }
+  }
+}
+
+function updateCountdown() {
+  const award = state?.celebration;
+
+  if (!award || !award.endsAt) {
+    $("awardCountdown").textContent = "";
+    return;
+  }
+
+  const seconds = Math.max(
+    0,
+    Math.ceil((award.endsAt - Date.now()) / 1000)
+  );
+
+  $("awardCountdown").textContent = seconds;
+}
+
+function setVolume(value) {
+  volume = Number(value);
+
+  $("background").volume = volume;
+  $("celebration").volume = volume;
+}
+
+function updateControls() {
+  $("musicButton").textContent =
+    t(musicEnabled ? "musicOn" : "musicOff");
+
+  $("effectsButton").textContent =
+    t(effects ? "effectsOn" : "effectsOff");
+}
+
+function toggleEffects() {
+  effects = !effects;
+
+  unlockSound();
+
+  updateControls();
+}
+
+function toggleMusic() {
+  if (role !== "host") return;
+
+  unlockSound();
+
+  musicEnabled = !musicEnabled;
+
+  const audio = $("background");
+
+  if (musicEnabled && state?.backgroundAudio) {
+    audio.src = state.backgroundAudio;
+    audio.volume = volume;
+    audio.play().catch(() => {});
+  } else {
+    audio.pause();
+  }
+
+  updateControls();
+}
+
+function playAward(award) {
+  $("background").pause();
+
+  const audio = $("celebration");
+
+  audio.pause();
+
+  if (!award.audioUrl) return;
+
+  audio.src = award.audioUrl;
+  audio.volume = volume;
+
+  audio.onloadedmetadata = () => {
+    const duration = award.duration || 25;
+
+    const elapsed = award.endsAt
+      ? Math.max(
+          0,
+          duration - (award.endsAt - Date.now()) / 1000
+        )
+      : 0;
+
+    if (elapsed >= duration) return;
+
+    audio.currentTime = (award.start || 0) + elapsed;
+
+    audio.play().catch(() => {});
+  };
+
+  audio.ontimeupdate = () => {
+    if (audio.currentTime >=
+      (award.start || 0) + (award.duration || 25)) {
+      audio.pause();
+    }
+  };
+}
+
+setLang(lang);
+
+setInterval(refresh, 1000);
+setInterval(updateCountdown, 250);
+
+(async function reconnect() {
+  const hostToken =
+    sessionStorage.getItem("pepeBingoHost");
+
+  const playerToken =
+    localStorage.getItem("pepeBingoPlayer");
+
+  if (hostToken) {
+    token = hostToken;
+
+    try {
+      state = await api("state");
+      role = "host";
+      show("hostScreen");
+      render();
+      return;
+
+    } catch(e) {
+      sessionStorage.removeItem("pepeBingoHost");
+    }
+  }
+
+  if (playerToken) {
+    token = playerToken;
+
+    try {
+      state = await api("state");
+
+      if (state.me) {
+        role = "player";
+        show("playerScreen");
+        render();
+        return;
+      }
+
+    } catch(e) {}
+  }
+
+  token = null;
+  state = null;
+})();
+</script>
+
+</body>
+</html>
