@@ -134,6 +134,12 @@ button:disabled {
   opacity: .4;
   cursor: default;
 }
+#drawButton {
+  touch-action: manipulation;
+  pointer-events: auto;
+  position: relative;
+  z-index: 2;
+}
 .menu button {
   display: block;
   width: 100%;
@@ -486,18 +492,24 @@ input {
       <h2 data-t="board"></h2>
       <div id="board" class="board"></div>
     </div>
+
     <div>
       <h2 data-t="last"></h2>
+
       <div class="wheel">
         <div id="disc" class="disc"></div>
         <div class="pointer"></div>
         <div id="hostBall" class="ball">—</div>
       </div>
-      <button id="draw" data-t="draw"
-        onclick="command('draw')"></button>
+
+      <button id="drawButton"
+        type="button"
+        data-t="draw"></button>
+
       <button id="resume" class="secondary"
         data-t="resume"
         onclick="command('resume')"></button>
+
     </div>
   </div>
 
@@ -565,6 +577,7 @@ const translations = {
     last: "Ultimo numero estratto",
     ticket: "La tua cartella",
     draw: "ESTRAI NUMERO",
+    drawing: "ESTRAZIONE IN CORSO...",
     resume: "Continua",
     activateAudio: "🔊 ATTIVA AUDIO",
     audioReady: "🔊 AUDIO ATTIVO",
@@ -609,6 +622,7 @@ const translations = {
     last: "Senast dragna nummer",
     ticket: "Din bingobricka",
     draw: "DRA NUMMER",
+    drawing: "DRAGNING PÅGÅR...",
     resume: "Fortsätt",
     activateAudio: "🔊 AKTIVERA LJUD",
     audioReady: "🔊 LJUD AKTIVERAT",
@@ -653,6 +667,7 @@ const translations = {
     last: "Last number drawn",
     ticket: "Your bingo card",
     draw: "DRAW NUMBER",
+    drawing: "DRAWING NUMBER...",
     resume: "Continue",
     activateAudio: "🔊 ENABLE AUDIO",
     audioReady: "🔊 AUDIO ENABLED",
@@ -708,6 +723,7 @@ let role = null;
 let token = null;
 let state = null;
 let busy = false;
+let drawing = false;
 let polling = false;
 let currentAward = null;
 let effects = true;
@@ -720,6 +736,7 @@ let lastNumber = null;
 let activeSource = null;
 let audioGeneration = 0;
 let audioTimer = null;
+let stateVersion = 0;
 
 const audioBuffers = new Map();
 
@@ -761,19 +778,46 @@ function show(id) {
 }
 
 async function api(action, data = {}) {
-  const response = await fetch("/api/bingo/" + action, {
-    method: "POST",
-    headers: {"Content-Type":"application/json"},
-    body: JSON.stringify({token, ...data})
-  });
 
-  if (!response.ok) {
-    throw new Error(
-      response.status === 403 ? t("denied") : t("error")
-    );
+  const controller = new AbortController();
+
+  const timeout = setTimeout(() => {
+    controller.abort();
+  }, 30000);
+
+  try {
+    const response = await fetch("/api/bingo/" + action, {
+      method: "POST",
+      cache: "no-store",
+      signal: controller.signal,
+      headers: {
+        "Content-Type":"application/json"
+      },
+      body: JSON.stringify({token, ...data})
+    });
+
+    if (!response.ok) {
+      let details = "";
+
+      try {
+        const result = await response.json();
+        details = result.error || "";
+      } catch(e) {}
+
+      throw new Error(
+        (response.status === 403
+          ? t("denied")
+          : t("error")) +
+        " (" + response.status + ")" +
+        (details ? ": " + details : "")
+      );
+    }
+
+    return await response.json();
+
+  } finally {
+    clearTimeout(timeout);
   }
-
-  return response.json();
 }
 
 async function joinHost() {
@@ -844,6 +888,8 @@ async function joinPlayer() {
 function leaveGame() {
   stopAwardAudio();
 
+  stateVersion++;
+
   role = null;
   token = null;
   state = null;
@@ -856,19 +902,23 @@ function leaveGame() {
 }
 
 async function refresh() {
-  if (!role || busy || polling) return;
+  if (!role || busy || drawing || polling) return;
 
   polling = true;
 
   const previousRole = role;
   const previousToken = token;
+  const previousVersion = stateVersion;
 
   try {
     const result = await api("state");
 
     if (!busy &&
+        !drawing &&
         role === previousRole &&
-        token === previousToken) {
+        token === previousToken &&
+        stateVersion === previousVersion) {
+
       state = result;
       render();
     }
@@ -899,6 +949,7 @@ async function unlockSound() {
   const resumePromise = audioContext.resume();
 
   const silent = audioContext.createBufferSource();
+
   silent.buffer = audioContext.createBuffer(
     1, 1, audioContext.sampleRate
   );
@@ -923,7 +974,9 @@ async function loadSong(url) {
   ).href;
 
   if (!audioBuffers.has(absoluteUrl)) {
+
     const promise = (async () => {
+
       const response = await fetch(absoluteUrl);
 
       if (!response.ok) {
@@ -933,6 +986,7 @@ async function loadSong(url) {
       const bytes = await response.arrayBuffer();
 
       return await audioContext.decodeAudioData(bytes);
+
     })();
 
     audioBuffers.set(absoluteUrl, promise);
@@ -980,41 +1034,136 @@ async function activateAudio() {
   }
 }
 
-async function command(action) {
-  if (role !== "host" || busy) return;
+// FUNZIONE DI ESTRAZIONE INDIPENDENTE.
+// Nessun controllo sul numero di giocatori.
+// Nessuna dipendenza dall'attivazione audio.
 
-  if (action === "draw" && state &&
-      ["celebrating","finished"].includes(state.status)) {
+async function extractBingoNumber(event) {
+
+  if (event) {
+    event.preventDefault();
+  }
+
+  if (role !== "host") {
+    alert(t("denied"));
     return;
   }
 
-  busy = true;
-  $("draw").disabled = true;
+  if (drawing || busy) return;
 
-  unlockSound().catch(() => {});
+  if (state && (
+      state.status === "celebrating" ||
+      state.status === "finished"
+  )) {
+    alert(t(state.status));
+    return;
+  }
+
+  drawing = true;
+  busy = true;
+  stateVersion++;
+
+  const button = $("drawButton");
+
+  button.disabled = true;
+  button.textContent = t("drawing");
+
+  $("status").textContent = t("drawing");
 
   let errorMessage = "";
 
   try {
-    if (action === "draw") {
-      $("disc").classList.add("spinning");
 
-      await new Promise(resolve => {
-        setTimeout(resolve, 2200);
-      });
+    // L'animazione non controlla l'estrazione.
+
+    try {
+      $("disc").classList.add("spinning");
+    } catch(animationError) {
+      console.error(animationError);
     }
+
+    // Attesa per l'effetto della ruota.
+
+    await new Promise(resolve => {
+      setTimeout(resolve, 2200);
+    });
+
+    // Il server estrae il numero.
+    // Funziona anche con zero giocatori.
+
+    const result = await api("draw");
+
+    state = result;
+
+  } catch(error) {
+
+    console.error("Bingo draw error:", error);
+
+    errorMessage = error.message || t("error");
+
+  } finally {
+
+    drawing = false;
+    busy = false;
+
+    $("disc").classList.remove("spinning");
+
+    button.textContent = t("draw");
+
+    button.disabled = Boolean(
+      state && (
+        state.status === "celebrating" ||
+        state.status === "finished"
+      )
+    );
+
+    try {
+      render();
+    } catch(renderError) {
+      console.error(renderError);
+
+      if (!errorMessage) {
+        errorMessage = renderError.message;
+      }
+    }
+
+    if (errorMessage) {
+      $("status").textContent = errorMessage;
+      alert(errorMessage);
+    }
+  }
+}
+
+// Comandi diversi dall'estrazione.
+
+async function command(action) {
+
+  if (role !== "host" || busy || drawing) return;
+
+  busy = true;
+  stateVersion++;
+
+  $("drawButton").disabled = true;
+
+  let errorMessage = "";
+
+  try {
 
     state = await api(action);
 
   } catch(e) {
+
     errorMessage = e.message;
+
   } finally {
+
     busy = false;
-    $("disc").classList.remove("spinning");
+
     render();
 
     if (errorMessage) {
       $("status").textContent = errorMessage;
+      alert(errorMessage);
     }
   }
 }
@@ -1026,12 +1175,16 @@ function resetGame() {
 }
 
 function renderPrizes(id) {
+
   const container = $(id);
 
   container.replaceChildren();
 
   categories.forEach((key, index) => {
-    const winner = state?.winners?.[key];
+
+    const winner = state &&
+      state.winners &&
+      state.winners[key];
 
     const box = document.createElement("div");
 
@@ -1054,6 +1207,7 @@ function renderPrizes(id) {
 }
 
 function playEffect(force = false) {
+
   if ((!effects && !force) ||
       !audioContext ||
       role !== "host") return;
@@ -1061,6 +1215,7 @@ function playEffect(force = false) {
   if (volume === 0) return;
 
   try {
+
     const oscillator = audioContext.createOscillator();
     const gain = audioContext.createGain();
 
@@ -1087,18 +1242,25 @@ function playEffect(force = false) {
 }
 
 function render() {
+
   if (!state || !role) return;
 
-  const drawn = new Set(state.drawn || []);
-  const last = state.drawn?.at(-1) || "—";
+  const numbers = state.drawn || [];
+  const drawn = new Set(numbers);
+
+  const last = numbers.length
+    ? numbers[numbers.length - 1]
+    : "—";
 
   $("hostBall").textContent = last;
   $("playerBall").textContent = last;
 
   if (last !== lastNumber) {
+
     if (last !== "—" && !state.celebration) {
       playEffect();
     }
+
     lastNumber = last;
   }
 
@@ -1106,7 +1268,7 @@ function render() {
     t("connected") + ": " + (state.connected || 0);
 
   $("history").textContent =
-    (state.drawn || []).join(" · ");
+    numbers.join(" · ");
 
   $("status").textContent =
     t(state.status || "waiting");
@@ -1114,6 +1276,7 @@ function render() {
   $("board").replaceChildren();
 
   for (let n = 1; n <= 90; n++) {
+
     const cell = document.createElement("div");
 
     cell.className =
@@ -1127,11 +1290,13 @@ function render() {
   $("ticket").replaceChildren();
 
   if (state.me) {
+
     $("playerName").textContent = state.me.nickname;
 
     let marked = 0;
 
     state.me.ticket.flat().forEach(n => {
+
       const cell = document.createElement("div");
 
       cell.className = "cell" +
@@ -1151,13 +1316,16 @@ function render() {
   renderPrizes("hostPrizes");
   renderPrizes("playerPrizes");
 
-  // ESTRAZIONE INDIPENDENTE DAI GIOCATORI.
-  // Funziona anche con zero giocatori collegati.
-  // Blocco solo durante estrazione, premiazione
-  // oppure a partita terminata.
+  // Nessun blocco legato ai giocatori collegati.
 
-  $("draw").disabled = busy ||
-    ["celebrating","finished"].includes(state.status);
+  $("drawButton").disabled =
+    busy ||
+    drawing ||
+    state.status === "celebrating" ||
+    state.status === "finished";
+
+  $("drawButton").textContent =
+    drawing ? t("drawing") : t("draw");
 
   $("resume").disabled =
     state.status !== "celebrating";
@@ -1165,10 +1333,12 @@ function render() {
   const award = state.celebration;
 
   if (award) {
+
     const index = categories.indexOf(award.category);
 
     const isMine = role === "player" &&
-      state.me?.id === award.playerId;
+      state.me &&
+      state.me.id === award.playerId;
 
     $("awardTitle").textContent =
       (isMine ? t("won") + " " : "") +
@@ -1185,6 +1355,7 @@ function render() {
     $("announcement").classList.remove("hidden");
 
     if (currentAward !== award.id) {
+
       currentAward = award.id;
 
       $("awardAudioStatus").textContent = "";
@@ -1199,20 +1370,26 @@ function render() {
     updateCountdown();
 
   } else {
+
     $("announcement").classList.add("hidden");
 
     if (currentAward !== null) {
+
       currentAward = null;
+
       stopAwardAudio();
     }
   }
 }
 
 function updateCountdown() {
-  const award = state?.celebration;
+
+  const award = state && state.celebration;
 
   if (!award || !award.endsAt) {
+
     $("awardCountdown").textContent = "";
+
     return;
   }
 
@@ -1229,6 +1406,7 @@ function updateCountdown() {
 }
 
 function setVolume(value) {
+
   volume = Number(value);
 
   if (masterGain) {
@@ -1239,6 +1417,7 @@ function setVolume(value) {
 }
 
 function updateControls() {
+
   $("audioButton").textContent =
     t(audioReady ? "audioReady" : "activateAudio");
 
@@ -1250,6 +1429,7 @@ function updateControls() {
 }
 
 function toggleEffects() {
+
   effects = !effects;
 
   unlockSound().catch(() => {});
@@ -1258,14 +1438,17 @@ function toggleEffects() {
 }
 
 function stopAwardAudio() {
+
   audioGeneration++;
 
   if (audioTimer) {
+
     clearTimeout(audioTimer);
     audioTimer = null;
   }
 
   if (activeSource) {
+
     try {
       activeSource.stop();
       activeSource.disconnect();
@@ -1283,6 +1466,7 @@ function stopAwardAudio() {
 }
 
 function awardTiming(award) {
+
   const duration = CELEBRATION_SECONDS;
 
   const remaining = award.endsAt
@@ -1295,7 +1479,10 @@ function awardTiming(award) {
       )
     : duration;
 
-  const elapsed = Math.max(0, duration - remaining);
+  const elapsed = Math.max(
+    0,
+    duration - remaining
+  );
 
   return {
     remaining,
@@ -1304,6 +1491,7 @@ function awardTiming(award) {
 }
 
 function showAudioFallback() {
+
   if (role !== "host") return;
 
   $("awardAudioControls").classList.remove("hidden");
@@ -1312,6 +1500,7 @@ function showAudioFallback() {
 }
 
 async function playAward(award) {
+
   if (role !== "host") return;
 
   stopAwardAudio();
@@ -1322,20 +1511,27 @@ async function playAward(award) {
     songFiles[award.category];
 
   if (!url) {
+
     showAudioFallback();
+
     return;
   }
 
   try {
+
     if (!audioContext ||
         audioContext.state !== "running") {
+
       throw new Error("Audio not enabled");
     }
 
     const buffer = await loadSong(url);
 
     if (generation !== audioGeneration ||
-        state?.celebration?.id !== award.id) {
+        !state ||
+        !state.celebration ||
+        state.celebration.id !== award.id) {
+
       return;
     }
 
@@ -1344,6 +1540,7 @@ async function playAward(award) {
     if (timing.remaining <= 0) return;
 
     if (timing.offset >= buffer.duration) {
+
       throw new Error("Invalid song offset");
     }
 
@@ -1368,21 +1565,29 @@ async function playAward(award) {
     $("awardAudioControls").classList.add("hidden");
 
     source.onended = () => {
+
       if (activeSource === source) {
         activeSource = null;
       }
     };
 
   } catch(e) {
+
     if (generation === audioGeneration &&
-        state?.celebration?.id === award.id) {
+        state &&
+        state.celebration &&
+        state.celebration.id === award.id) {
+
       showAudioFallback();
     }
   }
 }
 
 function manualAwardAudio() {
-  if (role !== "host" || !state?.celebration) return;
+
+  if (role !== "host" ||
+      !state ||
+      !state.celebration) return;
 
   const award = state.celebration;
 
@@ -1405,13 +1610,17 @@ function manualAwardAudio() {
   audio.volume = volume;
 
   audio.onloadedmetadata = () => {
+
     if (generation !== audioGeneration) return;
 
     const currentTiming = awardTiming(award);
 
     if (currentTiming.offset >= audio.duration) {
+
       audio.pause();
+
       showAudioFallback();
+
       return;
     }
 
@@ -1419,28 +1628,42 @@ function manualAwardAudio() {
   };
 
   audio.onerror = () => {
+
     if (generation === audioGeneration) {
+
       showAudioFallback();
     }
   };
 
   audio.play().then(() => {
+
     if (generation !== audioGeneration) return;
 
     $("awardAudioControls").classList.add("hidden");
 
     audioTimer = setTimeout(() => {
+
       if (generation === audioGeneration) {
+
         audio.pause();
       }
+
     }, awardTiming(award).remaining * 1000);
 
   }).catch(() => {
+
     if (generation === audioGeneration) {
+
       showAudioFallback();
     }
   });
 }
+
+// Collegamento diretto del pulsante.
+// Nessun onclick HTML per l'estrazione.
+
+document.getElementById("drawButton")
+  .addEventListener("click", extractBingoNumber);
 
 setLang(lang);
 
@@ -1448,6 +1671,7 @@ setInterval(refresh, 1000);
 setInterval(updateCountdown, 250);
 
 (async function reconnect() {
+
   const hostToken =
     sessionStorage.getItem("pepeBingoHost");
 
@@ -1455,30 +1679,43 @@ setInterval(updateCountdown, 250);
     localStorage.getItem("pepeBingoPlayer");
 
   if (hostToken) {
+
     token = hostToken;
 
     try {
+
       state = await api("state");
+
       role = "host";
+
       show("hostScreen");
+
       render();
+
       return;
 
     } catch(e) {
+
       sessionStorage.removeItem("pepeBingoHost");
     }
   }
 
   if (playerToken) {
+
     token = playerToken;
 
     try {
+
       state = await api("state");
 
       if (state.me) {
+
         role = "player";
+
         show("playerScreen");
+
         render();
+
         return;
       }
 
@@ -1487,6 +1724,7 @@ setInterval(updateCountdown, 250);
 
   token = null;
   state = null;
+
 })();
 
 </script>
