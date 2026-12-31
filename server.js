@@ -7,7 +7,7 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const PASSWORD = process.env.BINGO_HOST_PASSWORD;
 const MAX_PLAYERS = 60;
-const CELEBRATION_TIME = 25000;
+const CELEBRATION_TIME = 50000;
 
 const DATA_FILE = process.env.BINGO_DATA_FILE ||
   path.join(__dirname, "bingo-state.json");
